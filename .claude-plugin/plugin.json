@@ -1,0 +1,33 @@
+{
+  "name": "snapme",
+  "version": "1.0.0",
+  "description": "Build SnapMe landing pages, forms and short links, and read your leads and stats, from Claude Code. Connects SnapMe's MCP server (you approve it in your browser, no API key) and installs SnapMe's skills.",
+  "author": {
+    "name": "SnapMe",
+    "url": "https://app.snapme.link"
+  },
+  "homepage": "https://help.snapme.link",
+  "repository": "https://github.com/WhatSnap/snapme-plugin",
+  "keywords": [
+    "snapme",
+    "landing-pages",
+    "leads",
+    "sms",
+    "imessage",
+    "mcp"
+  ],
+  "userConfig": {
+    "server_url": {
+      "type": "string",
+      "title": "SnapMe MCP address",
+      "description": "The SnapMe server this plugin connects to. Leave the default unless SnapMe told you another address.",
+      "default": "https://app.snapme.link/api/v1/mcp"
+    }
+  },
+  "mcpServers": {
+    "snapme": {
+      "type": "http",
+      "url": "${user_config.server_url}"
+    }
+  }
+}

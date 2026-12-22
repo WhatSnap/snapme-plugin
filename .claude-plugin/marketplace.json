@@ -1,0 +1,31 @@
+{
+  "$schema": "https://code.claude.com/schemas/marketplace.json",
+  "name": "snapme",
+  "description": "SnapMe's official plugin for Claude Code.",
+  "owner": {
+    "name": "SnapMe",
+    "url": "https://app.snapme.link"
+  },
+  "plugins": [
+    {
+      "name": "snapme",
+      "source": "./",
+      "description": "Build SnapMe landing pages, forms and short links, and read your leads and stats, from Claude Code. Connects SnapMe's MCP server (you approve it in your browser, no API key) and installs SnapMe's skills.",
+      "version": "1.0.0",
+      "author": {
+        "name": "SnapMe",
+        "url": "https://app.snapme.link"
+      },
+      "homepage": "https://help.snapme.link",
+      "repository": "https://github.com/WhatSnap/snapme-plugin",
+      "keywords": [
+        "snapme",
+        "landing-pages",
+        "leads",
+        "sms",
+        "imessage",
+        "mcp"
+      ]
+    }
+  ]
+}
