@@ -11,12 +11,12 @@
       "name": "snapme",
       "source": "./",
       "description": "Build SnapMe landing pages, forms and short links, and read your leads and stats, from Claude Code. Connects SnapMe's MCP server (you approve it in your browser, no API key) and installs SnapMe's skills.",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": {
         "name": "SnapMe",
         "url": "https://app.snapme.link"
       },
-      "homepage": "https://help.snapme.link",
+      "homepage": "https://app.snapme.link",
       "repository": "https://github.com/WhatSnap/snapme-plugin",
       "keywords": [
         "snapme",

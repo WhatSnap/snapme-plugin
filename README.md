@@ -22,7 +22,7 @@ claude plugin marketplace add WhatSnap/snapme-plugin
 claude plugin install snapme@snapme
 ```
 
-Then type `/reload-plugins` and `/mcp` in Claude Code, and approve SnapMe in your browser.
+Then type `/mcp` in Claude Code, pick **plugin:snapme:snapme** and approve SnapMe in your browser.
 
 The easiest way is the **Connect your agent** button in SnapMe: it opens Claude Code with the setup already written.
 
