@@ -54,7 +54,7 @@ Write the text the lead sends, in the lead's voice, with `{{CODE}}` in the middl
 - One sentence. It names the style and the offer, as the worked examples do.
 - Words before and after the placeholder, so it reads as part of the sentence.
 - Plain ASCII: straight apostrophes, no emoji, no curly quotes. No colon, no dash, no final period.
-- Short: a lead reads it in the second before tapping Send.
+- Short: a lead reads it in the second before tapping Send. SnapMe takes at most 1,000 characters.
 
 When `smsBody` holds `{{CODE}}`, the reference goes exactly there and the page's `messageLine` is
 not added. Without it, `messageLine` is added on its own line after the text, which puts the

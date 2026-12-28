@@ -247,6 +247,7 @@ layout, the type, the colour and the picture are yours to design for this busine
 1. **Make the draft.** `createPage` with template `custom`, a `name`, the `message` the visitor will send and the
    `button_label`: a draft with no address yet, those two never go in the HTML. If `getStarted` answered `make_yours`, the
    page exists: change that one, never a second, and set the same two with `updatePageDraft` (`config.smsBody`, `config.ctaLabel`).
+   The message holds at most 1,000 characters, the label 60.
 2. **The photo.** `uploadMedia` with the user's real photo (JPEG, PNG or WebP), then `shareMedia` with its `med_` id:
    the answer's `url` is the address the page's `<img>` uses. No photo, no image.
 3. **Write the page.** `updatePageDraft` with the whole document in `config.customHtml`, built to

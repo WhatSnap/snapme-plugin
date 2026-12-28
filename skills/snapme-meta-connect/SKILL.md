@@ -52,8 +52,10 @@ Tell the user these steps, in Meta's Events Manager:
    there that starts with TEST.
 
 Then call `createConnection` with `kind` `meta_pixel`, `name`, `dataset_id`, `access_token` and
-`test_event_code`. The `name` is required: one the user will recognise. By default it sends three
-events: the page viewed, the button tapped and the text received. The answer is the connection,
+`test_event_code`. The `name` is required: one the user will recognise. By default it sends four
+events: the page viewed, the button tapped, the text received and
+the sale (Closed, sent as Purchase) when a lead is marked Won. Tell the user the sale is on; to keep
+it off, add `stages`, where `close` has `fire` set to false. The answer is the connection,
 with its `id` and the token's last four characters as `credential_hint`. The account's first pixel becomes its
 default, and the default event set starts sending through it at once.
 
