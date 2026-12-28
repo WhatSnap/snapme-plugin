@@ -1,6 +1,5 @@
 {
   "name": "snapme",
-  "version": "1.0.1",
   "description": "Build SnapMe landing pages, forms and short links, and read your leads and stats, from Claude Code. Connects SnapMe's MCP server (you approve it in your browser, no API key) and installs SnapMe's skills.",
   "author": {
     "name": "SnapMe",

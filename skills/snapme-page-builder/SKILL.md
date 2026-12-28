@@ -1,6 +1,7 @@
 ---
 name: snapme-page-builder
 description: Build a SnapMe page that turns visitors into leads, through the SnapMe API or MCP server. Every page is written as its own HTML first (template custom), built to a high bar from the user's goal, words and photo, with the SnapForm that filters and the Meta setup that brings traffic; a ready-made template is the fallback, used only when the account cannot take its own HTML or the user asks for one. Use it when asked to make, fix or publish a SnapMe landing page, choose its photo, headline, button and pre-written message, point it at a number, or share it as a short link or QR code.
+allowed-tools: mcp__plugin_snapme_snapme__getStarted mcp__plugin_snapme_snapme__getAccount mcp__plugin_snapme_snapme__listWorkspaces mcp__plugin_snapme_snapme__searchOperations mcp__plugin_snapme_snapme__describeOperation mcp__plugin_snapme_snapme__callDraft
 ---
 
 # Building a SnapMe page that converts
@@ -16,7 +17,8 @@ after the walk), for an account whose page cannot take its own HTML or a user wh
 ## Start from the goal
 
 Call `getStarted` first: it says whether the account already has a live page, Meta connected and
-leads coming in. Then ask the user one question before you build anything:
+leads coming in. With no page live, ask its `next.ask_user` first, in those words; only when the answer
+leaves the page itself open, ask one more before you build anything:
 
 > **What is this page for?** What should a visitor do, and who is a good lead for you?
 
@@ -66,9 +68,9 @@ wrong. When in doubt leave it out; the answers reach the contact either way.
 - **On a SnapMe line the lead writes first.** SnapMe never texts a phone that has not written to it; an own line
   may write first (`startConversation`). Do not promise the visitor a text or a call; promise the conversation
   they start.
-- **Content waits for publish; operation is live.** `updatePageDraft` and `uploadPagePhoto` change
-  the draft, which visitors do not see until `publishPage`. `updatePageOperation` (tracking,
-  webhooks, Meta) is live the moment it is saved.
+- **Content waits for publish; operation is live.** `updatePageDraft` and `uploadPagePhoto` change the draft, which
+  visitors do not see until `publishPage`. `updatePageOperation` (tracking, webhooks, Meta) is live once saved. Over
+  MCP: `callDraft` saves a draft, `callPublish` puts it live, `callDelete` deletes, `callWrite` runs the rest, live.
 - **The message is plain text.** Emoji and curly quotes are replaced, because some phones silently
   refuse a message that carries them. Write the message in plain ASCII.
 - **Retries are safe only with a key.** Send an `idempotency_key` on every create and publish.
@@ -118,7 +120,9 @@ lists a host, every publish shows there at once: settle the look before it is in
 ## The bar for a custom page
 
 A custom page is held to a higher bar than a template, because nothing is filled in for you. It
-is done when every line below is true.
+is done when every line below is true. These are the rules; how to make it beautiful is
+SnapMe's design guide. Create the empty page before you design it: over MCP `createPage` answers with the whole guide, so do
+not open it as well. Anywhere else, or when the page exists already, read snapme://skills/snapme-page-design.
 
 **One goal and one button.** One headline, one or two short lines under it, the button, and one
 line that says what happens after the tap ("Messages opens with this written. Hit Send."). No
@@ -132,8 +136,8 @@ page to:
   whole button: an `<a id="smsBtn" class="cta" data-snapme-cta>` whose words are the page's
   `config.ctaLabel` (createPage's `button_label`) and whose message is `config.smsBody`
   (createPage's `message`). On a page with a SnapForm it is a `<button>` with the same id and
-  words, which opens the form. Never write the label or the message into the HTML, and never put
-  `{{CTA}}` inside an `href` or a tag.
+  words, which opens the form. Never write a button or its label into the HTML, and never put
+  `{{CTA}}` inside an `href` or a tag. A drawing of the message, as a bubble, is fine: word for word `config.smsBody`.
 - Never write your own `sms:`, `tel:` or `wa.me` link. A text sent any other way is not a lead.
 - Style the button only through `[data-snapme-cta]` (or `#smsBtn`): background, colour, font,
   size, padding, border, corners, shadow, width. Make it a block with padding
@@ -156,8 +160,8 @@ page to:
 
 **Phone first.** Design at 390 pixels wide, then make it right at 1440. Start the document with
 `<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">`; keep the
-content in one column of at most about 460 pixels, centred, padded at least 16 pixels from each
-edge and from the phone's safe areas (`env(safe-area-inset-*)`); size the headline with `clamp()`
+words in one column on a phone, at least 16 pixels from each
+edge and from the phone's safe areas (`env(safe-area-inset-*)`), while a picture may run to the edges; size the headline with `clamp()`
 so it never breaks a word; and make the button the full width of the column and at least 52
 pixels tall. Nothing may run wider than the screen: an image gets `max-width: 100%`, a long word
 `overflow-wrap: anywhere`. On a computer (`@media (min-width: 900px)`) give the page a layout of
@@ -185,8 +189,9 @@ the button too. Colours as CSS variables on `:root`, used everywhere. Space on a
 `:focus-visible` outline on the button. Motion only where it adds something, and none when the
 visitor asks for less (`@media (prefers-reduced-motion: reduce)`).
 
-**How a strong page is laid out.** The shape below is the bones of the best pages SnapMe has
-served; fill it with this business's words and look.
+**How a page is wired.** Below is what every page needs to work: the safe areas, the fonts' fallbacks, the
+button, the QR card. It is not a layout and it has no look: a page that keeps this arrangement is not done. The
+layout, the type, the colour and the picture are yours to design for this business.
 
 ```html
 <!doctype html>
@@ -210,32 +215,28 @@ served; fill it with this business's words and look.
   * { box-sizing: border-box; }
   body { margin: 0; min-height: 100svh; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--body);
     padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
-  .wrap { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
-  .story, .side { display: flex; flex-direction: column; gap: 16px; }
-  h1 { margin: 0; font: 600 clamp(34px, 10vw, 48px)/1.02 var(--display); overflow-wrap: anywhere; }
-  .eyebrow, .tap-note, .proof { margin: 0; font-size: 14px; color: var(--soft); }
-  .photo { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; }
-  [data-snapme-cta] { display: block; width: 100%; padding: 18px 20px; border: 0; border-radius: 16px;
-    background: var(--accent); color: var(--accent-ink); font-weight: 700; text-align: center; text-decoration: none; }
+  h1 { margin: 0; font-family: var(--display); overflow-wrap: anywhere; } /* its size with clamp() */
+  .tap-note { margin: 0; font-size: 14px; color: var(--soft); }
+  img { display: block; max-width: 100%; object-fit: cover; }
+  [data-snapme-cta] { display: block; width: 100%; padding: 18px 20px; border: 0;
+    background: var(--accent); color: var(--accent-ink); text-align: center; text-decoration: none; }
   [data-snapme-cta]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .wrap:has(.qr-card.is-qr) .tap-note { display: none; }
-  @media (min-width: 900px) { .wrap { max-width: 1040px; display: grid; grid-template-columns: 1.1fr .9fr; gap: 64px; align-items: center; } }
+  @media (min-width: 900px) { /* the computer's own layout: words on one side, the picture filling the other */ }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <div class="story">
-    <p class="eyebrow">Who it is for</p>
-    <h1>What the visitor gets</h1>
-    <p class="lede">One line on how it works.</p>
+  <div id="words">
+    <h1>…</h1>
+    <p>…</p>
     {{CTA}}
     <p class="tap-note">Messages opens with this written. Hit Send.</p>
   </div>
-  <aside class="side">
-    <img class="photo" src="https://…" alt="What the photo shows" width="800" height="1000">
-    <p class="proof">One line of real proof.</p>
+  <div id="picture">
+    <img src="https://…" alt="What the photo shows" width="1200" height="1500">
     {{QR}}
-  </aside>
+  </div>
 </main>
 </body>
 </html>
@@ -243,12 +244,11 @@ served; fill it with this business's words and look.
 
 ## The walk
 
-1. **Make the draft.** `createPage` with template `custom`, a `name`, the `message` the visitor
-   will send and the `button_label`. The page is a draft with no address yet. The button's words
-   and the message live in those two fields, not in the HTML.
-2. **The photo.** `uploadMedia` with the user's real photo (JPEG, PNG or WebP), then `shareMedia`
-   with its `med_` id: the answer's `url` is the address the page's `<img>` uses. No photo, no
-   image.
+1. **Make the draft.** `createPage` with template `custom`, a `name`, the `message` the visitor will send and the
+   `button_label`: a draft with no address yet, those two never go in the HTML. If `getStarted` answered `make_yours`, the
+   page exists: change that one, never a second, and set the same two with `updatePageDraft` (`config.smsBody`, `config.ctaLabel`).
+2. **The photo.** `uploadMedia` with the user's real photo (JPEG, PNG or WebP), then `shareMedia` with its `med_` id:
+   the answer's `url` is the address the page's `<img>` uses. No photo, no image.
 3. **Write the page.** `updatePageDraft` with the whole document in `config.customHtml`, built to
    the bar above. Then read it back with `getPage`: `draft.customHtml` is what you sent. When this
    write answers `not_settable` at `config.customHtml`, stop here and take the template walk
@@ -256,14 +256,14 @@ served; fill it with this business's words and look.
    part later, `updatePageHtmlParts` replaces that element by its id, and the rest of the page stays as
    it is, so you never send the whole document again for one fix. It keeps the same rules: the
    part keeps its `id`, and `{{CTA}}` stays on the page.
-4. **Look at it as a visitor will.** Before you publish, read your document again at 390 pixels
-   and at 1440, line by line against the bar: the button is `{{CTA}}` alone, nothing styles it
-   with motion, no word or image runs off the side, every line is the user's. If you can render
-   HTML, do it at both widths and look.
-5. **The number.** `listPhones` lists the account's numbers. The first is always the **SnapMe line**:
-   SnapMe's own number, ready on every account, with nothing to set up. Put its `phn_` id, or the
-   account's own number, in `config.phones` with `updatePageDraft`. Several numbers split the visits;
-   each visitor is handed one.
+4. **Look at it as a visitor will.** `getPageScreenshots` with the page's id shows you the draft on a phone and
+   a computer, with notes on this design. Name its three weakest things, correct them in the draft and look again,
+   three times at most, before you publish. When it answers `screenshots_off`, read your document again at 390 pixels
+   and at 1440 against the bar, and render it yourself if you can. Every line is the user's, and their wish wins over a note.
+5. **The number.** `listPhones` lists the account's numbers. The first is the **SnapMe line**, SnapMe's own number: use it when
+   its `line_state` is `ready`; else its texts reach nobody yet. When `getStarted` says `test.door` is `line_coming`, SnapMe is
+   turning it on by itself: keep it and go on. Otherwise ask for the number to text and save it with `createPhone`.
+   Put the `phn_` id in `config.phones` with `updatePageDraft`. Several numbers split the visits.
 6. **The filter.** When the brief says `none`, leave `config.formId` empty so the tap opens
    the messaging app at once. Otherwise build the SnapForm the brief names with
    snapme://skills/snapme-snapform-qualify, on this draft, then come back here to publish. It
@@ -275,7 +275,7 @@ served; fill it with this business's words and look.
    owns it: `{{CTA}}` steps aside while the form is open, and the form's own button goes away once
    the real one appears. Never write a button of your own for the form or after it. On a custom page the form has no look of its
    own: style its parts in the page's `<style>`, in the page's colours, as below. Once the page is
-   live, run that skill's "Check the gate" on it: the two taps and the gate events.
+   live, run that skill's "Check the gate" on it: your user's two taps and the gate events.
 
    ```css
    [data-snapme-form] { display: flex; flex-direction: column; gap: 16px; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); }
@@ -288,29 +288,30 @@ served; fill it with this business's words and look.
    [data-snapme-form] [data-part="error"] { margin: 8px 0 0; font-size: 14px; }
    [data-snapme-form] [data-snapme-submit] { width: 100%; min-height: 52px; border: 1px solid var(--accent); border-radius: 12px; background: transparent; color: inherit; font: inherit; font-weight: 600; }
    ```
-7. **Check, then publish.** `validatePagePublish` with the address you mean (`slug`) lists every
+7. **The reply.** Write and save the page's own reply (snapme://skills/snapme-intake, "A page's own reply").
+8. **Check, then publish.** `validatePagePublish` with the address you mean (`body.slug`) lists every
    blocker and what is worth checking, and writes nothing. Fix with `updatePageDraft`, then
-   `publishPage` with the same `slug`. A taken address is a 409; pick another. A custom page goes
+   `publishPage` with the same `body.slug`. A taken address is a 409; pick another. A custom page goes
    live on the account's own address under snapme.page, and the address may take the account's
    prefix: link the `url` `publishPage` answers.
 
    Then the **promise check**, before `publishPage`: read every text on the draft again and remove
    any claim the user did not give you. A guarantee, a price, a time ("same day", "in minutes"), a
    number, a review or a "free" stays only if the user said it. The validator does not catch these.
-   After it is live, open the address at 390 and at 1440 and tap through it once.
-8. **Share it.** `createLink` with the page's `pg_` id as `destination` gives a short link to put in
+   After it is live, open the address at 390 and at 1440 and read the button's `href`; do not tap it, that is your user's test.
+9. **Share it.** `createLink` with the page's `pg_` id as `destination` gives a short link to put in
    ads, bios and texts; give each ad or source its own link so its leads are counted apart.
    `getPageQr` or `getLinkQr` gives the QR code for print.
+10. **Your user tests it with their own phone.** Your look in step 8 is not it. Ask `getStarted`'s `next.ask_user`, then follow `test.door`. `sees_texts`:
+    check `listConversations` every 15 seconds for up to 5 minutes, read it with `listMessages`, and tell them it arrived and what
+    the reply said (or why none went back). Do not go on to the next step before it arrives, unless a second wait brings nothing and
+    they ask to. `own_number`: SnapMe never sees that text, so ask them. `not_connected`: fix the number (step 5), publish, then test.
 
 ## A SnapForm and its page
 
-This skill builds no form. To make, read or change a SnapForm, use
-snapme://skills/snapme-snapform-qualify. It works on a new form or one from `listForms`. In the
-end the page's `config.formId` holds the form's `frm_` id, and a custom page carries
-`<snapme-form form="frm_..."></snapme-form>`, as step 6 says.
-
-`listFormPages` lists every page that uses a form. Check it before you change a form that pages
-already show: a saved form is live on all of them at once.
+This skill builds no form: snapme://skills/snapme-snapform-qualify makes, reads and changes one (new, or from
+`listForms`), and step 6 puts it on the page. `listFormPages` lists every page that uses a form: check it before
+you change a form that pages already show, since a saved form is live on all of them at once.
 
 ## When the page cannot be custom: the template walk
 
@@ -348,11 +349,10 @@ presets; this table is where each goal starts, and the preset stays one of that 
    user's real proof, or those sections empty.
 3. **One photo.** `uploadPagePhoto` with a real photo of the place, the person or the product
    (JPEG, PNG or WebP, under 10 MB). It is cropped for the template.
-4. **Then the walk's steps 5 to 8**: the number, the filter (`config.formId` alone; a template
-   draws the form itself), check and publish, and share. Treat `unedited_starter_copy` as a
-   blocker too: it names fields still showing the template's sample text ("Lead with a hook."),
-   which visitors would read. The subcopy is `config.subcopyHtml`: one line on what happens after
-   they text, in the business's words.
+4. **Then the walk's steps 5 to 10**: the number, the filter (`config.formId` alone; a template
+   draws the form itself), the page's own reply, check and publish, share, your user's test. A
+   first publish refuses `unedited_starter_copy`: it names the fields still showing the template's
+   sample text ("Lead with a hook."). `config.subcopyHtml` is one line, in their words, on what comes after they text.
 
 ## Words that convert
 
@@ -387,8 +387,8 @@ from them. Optimise the campaign for that Lead event, not for clicks.
 
 - The page's address is live at once; share the short link, not the raw address, so the clicks are
   counted by source.
-- New leads arrive as conversations: `listConversations`. The intake reply goes out on its own; see
-  the `snapme-intake` skill.
+- New leads arrive as conversations: `listConversations`. The page's own reply goes out on its own; the
+  follow-up and the read rule are the `snapme-intake` skill.
 - To change the page later, edit the draft and publish again. `discardPageDraft` throws away
   unpublished edits; `listPageVersions` shows what was live before.
 - If something in SnapMe blocks you, say so with `reportFeedback`.

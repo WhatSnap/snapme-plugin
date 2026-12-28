@@ -14,7 +14,7 @@ leads and stop them in the fewest questions.
 
 Call `getStarted`. The `form_page_text` step is done once a live page with a SnapForm gets a text.
 The form goes on a page: if the account has none, build it first (snapme://skills/snapme-page-builder).
-A draft is enough; page-builder sends you here at its step 6 and publishes at its step 7.
+A draft is enough; page-builder sends you here at its step 6 and publishes at its step 8.
 
 Then `listPages` and `getPage` for the page. `live` is what visitors see, and `draft` is there only
 when the page has unpublished edits: read `config.formId` in `draft` when there is one, else in
@@ -102,7 +102,7 @@ too. When in doubt leave it out; the answers reach the contact either way.
    `<snapme-form form="frm_..."></snapme-form>` (the same id) in its `config.customHtml`, just under
    `{{CTA}}`, and style the form there, as snapme://skills/snapme-page-builder says at its step 6.
 4. `validatePagePublish`, then `publishPage`. The page's `formId` changes only on publish. When
-   page-builder sent you, go back to its step 7 instead: it publishes, and then you come back here
+   page-builder sent you, go back to its step 8 instead: it publishes, and then you come back here
    for step 5 and section 5 on the live page.
 5. `listFormPages` shows the page. `getPage` shows the `formId` in the live config.
 

@@ -98,19 +98,19 @@ After the link:
 - On a judge day, `refreshDecisionBrief` reads the numbers again, and each move is judged by its
   `check`, in SnapMe's words.
 
-## Worked example: the 19 Nov case
+## Worked example: two campaigns
 
-WSNP_1 (`120244612054930499`) against WSNP_2 (`120249152342150499`), from 1 June to 18 November
-2026, each sale to the person's first text. Ids only: every number comes from SnapMe's answers.
+Spring Offer (`238500000000101`) against Free Consult (`238500000000102`), both fictional, from 1 June to
+18 November 2026, each sale to the person's first text. Ids only: every number comes from SnapMe's answers.
 
 <!-- example-calls -->
 ```json
 [
   {"tool": "callRead", "operation": "listCampaigns", "input": {"level": "campaign", "period": "custom", "from": "2026-06-01", "to": "2026-11-18"}},
   {"tool": "callRead", "operation": "getSpendCoverage", "input": {}},
-  {"tool": "callRead", "operation": "compareCampaigns", "input": {"ids": "120244612054930499,120249152342150499", "level": "campaign", "from": "2026-06-01", "to": "2026-11-18", "credit": "first_text"}},
-  {"tool": "callWrite", "operation": "createDecisionBrief", "input": {"body": {"ids": "120244612054930499,120249152342150499", "level": "campaign", "from": "2026-06-01", "to": "2026-11-18", "credit": "first_text", "title": "WSNP_1 against WSNP_2"}, "idempotency_key": "wsnp-19nov-brief"}},
-  {"tool": "callWrite", "operation": "updateDecisionBrief", "input": {"id": "<the brief's id>", "body": {"moves": "<every move of the brief, in its order: id, text, why and check as it answered them, judge_on the day the user agreed>"}, "idempotency_key": "wsnp-19nov-dates"}},
+  {"tool": "callRead", "operation": "compareCampaigns", "input": {"ids": "238500000000101,238500000000102", "level": "campaign", "from": "2026-06-01", "to": "2026-11-18", "credit": "first_text"}},
+  {"tool": "callWrite", "operation": "createDecisionBrief", "input": {"body": {"ids": "238500000000101,238500000000102", "level": "campaign", "from": "2026-06-01", "to": "2026-11-18", "credit": "first_text", "title": "Spring Offer against Free Consult"}, "idempotency_key": "spring-consult-brief"}},
+  {"tool": "callWrite", "operation": "updateDecisionBrief", "input": {"id": "<the brief's id>", "body": {"moves": "<every move of the brief, in its order: id, text, why and check as it answered them, judge_on the day the user agreed>"}, "idempotency_key": "spring-consult-dates"}},
   {"tool": "callWrite", "operation": "shareDecisionBrief", "input": {"id": "<the brief's id>", "body": {"expires_in_days": 14, "passcode": "<the passcode the user picked>"}}}
 ]
 ```
